@@ -1,0 +1,65 @@
+ISO C : flussi rappresentati tramite file*
+POSIX restituisce un intero e descrive funzioni come open, read, write, close (funzioni universali) (non appartengono alla librearia ISO C11).
+Da ricordare che la seconda interfaccia non sostituisce (automaticamente) la prima
+
+ISO C e POSIX sono differenti : C e la sua libreria standard è specificato dallo standard ISO C
+POSIX invece definisce ulteriori interfacce di sistema disponibili negli ambienti conformi
+Compiliamo programmi C che richiedono anche un ambiente POSIX
+
+FILE *fp = fopen("dati.txt" , "r")  
+int fd = open ("test.txt", 0_R
+
+Cosa è un file descriptor?
+- Numero intero non negativo usato per identificare un file aperto 
+- il processo è un'istanza di un programma di esecuzione !!!!!!!!!!!
+- Le operazioni POSIX ricevono quel numero per sapere su quale oggetto operare
+Un descrittore non contiene i dati del file e non è un puntatore!
+
+Una open file descriptor è la finestra verso il file. Conserva lo stato associato a una particolare apertura, una posizione ultima corrente (segnalibro)
+Quindi se con un secondo descrittore riapor il file , torno alla ultima posizione flaggata.
+Una volta aperto un file con il descrittore posso leggerlo e scrivere (read e write).
+Sul terminale LN -S serve a linkare un file (creare un collegamento)
+
+# APRIRE E CHIUDERE 
+int fd = open ("dati.txt", O_RDONLY); //read only, poi c'è WRONLY e RDWR, ovvero scrivere e il secondo: entrambi
+da non confondere con le stringhe di 
+primo arg è un percorso, il secondo contiene i flag
+Se l'apertura riesce restituisce un descrittore (numero non negativo)
+
+O_CREAT si usa se il file non esiste e vuole essere creato , si deve specificare anche l'argomento dei permessi.
+
+PLUS: una maschera è un modello, filtro o interfaccia che filtra, formatta o separa dati per semplificarne la lettura, la scrittura o l'elaborazione
+
+Come usiamo i flag  POSIX con le operazioni C ? Con un OR logico, usando la pipe | (combina le operazioni da passare a open).
+
+Chiudere un file : close(fd)
+if (close(fd) == -1){
+perror("close")
+}
+
+Leggere : 
+ssize_t n = read(fd, buffer , sizeof buffer)
+
+buf : memoria destinata ai byte letti, e lo so grazie a il tipo di ritorno ssize_t
+
+read traferisce byte, senza interpretare il loro contenuto come testo
+Non scrive automaticamente \O in fondo al buffer
+
+Nota che in read (fd, buf, 100) non promette di restituire 100 byte, potrebbe restituirne meno, 100 è il massimo 
+
+Ciclo di lettura corretto : 
+ssize_t n ;
+while ((n=read(fd, buf, sizeof buf)) >0){
+}
+if(n == -1) perror ("read"); //aggiunge all'errore rilevato da errno(tipo di errore) e ci collega la stringa read
+
+# SCRIVERE BYTE
+Dopo che abbiamo chiesto 100 byte e ce ne restituisce solo 35.
+Poi la chiamata deve ripartire da 35 e chiedere i rimanenti 65.
+
+## Scrivere senza aprire un file
+const char msg [] = "ciao\n"
+write (STDOUT_FILENO , "ciao\n", 5)
+
+fileno : ricava il file descriptor associato a uno stream
+- non trasferisce 
